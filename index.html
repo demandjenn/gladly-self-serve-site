@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gladly Self-Serve GTM Strategy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwindcss.config = {
+      theme: {
+        extend: {
+          colors: {
+            gladly: {
+              purple: '#6B4EE6',
+              coral: '#FF6B6B',
+              orange: '#FF9F43',
+              dark: '#1a1a2e',
+              light: '#f8f9fa'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #6B4EE6 0%, #8B5CF6 50%, #FF6B6B 100%); }
+    .card-hover { transition: all 0.3s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(107, 78, 230, 0.15); }
+    .loop-card { transition: all 0.3s ease; cursor: pointer; }
+    .loop-card:hover { transform: scale(1.02); }
+    .fade-in { animation: fadeIn 0.5s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .nav-item { transition: all 0.2s ease; }
+    .nav-item:hover { background: rgba(107, 78, 230, 0.1); }
+    .nav-item.active { background: rgba(107, 78, 230, 0.15); border-left: 3px solid #6B4EE6; }
+    .metric-card { background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%); }
+    .tactic-item { border-left: 3px solid transparent; transition: all 0.2s ease; }
+    .tactic-item:hover { border-left-color: #6B4EE6; background: rgba(107, 78, 230, 0.05); }
+    .loop-node { transition: all 0.3s ease; }
+    .loop-node:hover { transform: scale(1.05); }
+    @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes dash { to { stroke-dashoffset: -1000; } }
+    .animated-arrow { animation: dash 30s linear infinite; }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <div id="app"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    // Data
+    const growthLoops = [
+      {
+        id: 'viral',
+        name: 'Viral Exposure',
+        icon: '🔄',
+        color: 'from-purple-500 to-indigo-600',
+        summary: '"Powered by Gladly" badge creates impression inventory that grows with customer base',
+        timeToImplement: '2 days',
+        flow: ['Brand deploys', 'End consumer sees AI', 'See Powered by Gladly', 'Click through', 'Subset are ecom operators', 'Sign up'],
+        tactics: [
+          'Post-resolution badge: "This support experience was powered by Gladly AI"',
+          'Satisfaction surveys with subtle Gladly branding',
+          'Email follow-up footer CTAs targeting operators',
+          '"Share Your Support Score" social sharing',
+          'Widget customization tiers (free = prominent, paid = white-label)'
+        ],
+        math: {
+          title: 'Viral Coefficient Math',
+          points: [
+            'Average brand: ~10,000 monthly support interactions',
+            '0.1% click-through = 10 clicks/month',
+            '5% are ecommerce operators = 0.5 qualified leads/month/customer',
+            'At 1,000 customers: 500 qualified leads/month',
+            'At 10% conversion: 50 new customers/month from viral alone'
+          ]
+        },
+        aiAcceleration: [
+          'Dynamic CTA optimization with real-time A/B testing',
+          'AI-powered identification of ecommerce operators',
+          'Personalized badge messaging based on context and industry'
+        ]
+      },
+      {
+        id: 'ecosystem',
+        name: 'Shopify Ecosystem',
+        icon: '🏪',
+        color: 'from-green-500 to-emerald-600',
+        summary: 'Every review improves ranking, every ranking improvement increases impressions & conversions',
+        timeToImplement: '1 week',
+        flow: ['Gladly Listing', 'Discovery', 'Sign up', 'Success', 'Review/Content', 'Increased Ranking'],
+        tactics: [
+          'Automated review prompts at "success moments"',
+          'In-app milestone celebrations with social sharing',
+          'Keyword expansion for AI support, chat widget, help desk',
+          'Shopify Plus Partner Strategy with co-selling motion',
+          'Partner-specific pricing and implementation playbook'
+        ],
+        math: {
+          title: 'App Store Math',
+          points: [
+            'Estimated relevant searches: ~10,000/month',
+            'Current ranking: position 8-10 for key terms',
+            'Current impression share: ~15%',
+            'With top 3 ranking: ~60% impression share',
+            'Projected monthly organic installs: 50-70',
+            'Compounding: 5% of installs convert to reviews → improves ranking → more installs'
+          ]
+        },
+        aiAcceleration: [
+          'AI analyzes reviews for keyword optimization',
+          'Auto-generate SEO-optimized listing copy',
+          'Monitor competitor reviews for pain points → becomes content',
+          'Identify customers at peak satisfaction for review timing'
+        ]
+      },
+      {
+        id: 'referral',
+        name: 'Cluster Density Referral',
+        icon: '🎯',
+        color: 'from-orange-500 to-amber-600',
+        summary: 'Not individual referrals but network density—conquer clusters, not random brands',
+        timeToImplement: '1 week',
+        flow: ['First brand in cluster adopts', 'Talks to cluster peers', 'Second brand adopts', '2 voices creates FOMO', 'Cluster Tips', 'Gladly becomes default', 'New entrants adopt automatically'],
+        clusters: ['Beauty', 'Pet', 'Children', 'Home Goods', 'Apparel', 'Sports'],
+        tactics: [
+          'Map clusters: "We have 4/47 brands in Shopify Plus beauty cluster"',
+          'Cluster seeding: 50% off for first 3-5 brands in target cluster',
+          'Cluster-specific case studies: "How 3 DTC pet brands use Gladly"',
+          'Same-cluster referral bonus: extra incentive for referring within cluster',
+          'Community infiltration: identify Slack groups, masterminds, conferences'
+        ],
+        math: {
+          title: 'Density Math',
+          points: [
+            '5% penetration → 0.1 referrals/customer/year',
+            '20% penetration → 0.4 referrals/customer/year',
+            '40% penetration → 0.8 referrals/customer/year',
+            'Tipping point: At 30%+ penetration, inbound exceeds outbound',
+            '10 clusters × 150 brands × 50% = 750 brands',
+            'Seeding cost: ~$4,500 → unlocks 750 at near-zero CAC'
+          ]
+        },
+        aiAcceleration: [
+          'AI generates cluster maps and target account lists',
+          'Predict optimal referral timing based on engagement',
+          'Auto-generate personalized referral messages by industry',
+          'Identify customers with largest networks'
+        ]
+      },
+      {
+        id: 'content',
+        name: 'Content Gravity',
+        icon: '📈',
+        color: 'from-pink-500 to-rose-600',
+        summary: 'Content as accumulating asset—auto-generate case studies from customer data at scale',
+        timeToImplement: '3-4 weeks',
+        flow: ['Result achieved', 'Auto-captured as content', 'Content indexes/ranks/shared', 'Discovery', 'Convert', 'New customer'],
+        tactics: [
+          'Automated case studies: milestones trigger data capture, AI generates from metrics',
+          'Results widget: embeddable badge for customer sites',
+          'UGC engine: social templates, monthly contests',
+          'LinkedIn "Gladly Customer" badge',
+          'Monthly "best result" contests with prizes'
+        ],
+        math: {
+          title: 'Content Accumulation Math',
+          points: [
+            'Month 6: 10 case studies → 500 visits/month',
+            'Month 12: 25 case studies → 2,000 visits/month',
+            'Month 18: 50 case studies → 6,000 visits/month',
+            'At 2% conversion rate:',
+            'Month 6: 10 signups/month from content',
+            'Month 18: 120 signups/month from content',
+            '18-month cumulative: ~800 signups from content alone'
+          ]
+        },
+        aiAcceleration: [
+          'AI auto-generates case studies from customer data',
+          'Multiple social post variations per case study',
+          'Industry-specific content at scale',
+          'Personalized results widget messaging by visitor industry'
+        ]
+      },
+      {
+        id: 'expansion',
+        name: 'Product-Led Expansion',
+        icon: '🚀',
+        color: 'from-blue-500 to-cyan-600',
+        summary: 'Usage-based upgrade triggers—revenue expansion with no acquisition cost',
+        timeToImplement: '3 weeks',
+        flow: ['Starts "Basic"', 'Achieves Value', 'Hits limits or sees advanced', 'Upgrades', 'More value', 'Adds channels', 'Switching cost increase', 'LTV funds more acquisition'],
+        tactics: [
+          'Volume triggers: "You\'re growing fast! Unlock unlimited resolutions"',
+          'Team triggers: "Add your team for seamless handoffs"',
+          'VIP triggers: "See VIP customer insights with Pro"',
+          'Channel triggers: "Add voice/email for unified customer view"',
+          '"Taste of Premium" strategy: temporary unlocks of premium features'
+        ],
+        pricing: [
+          { tier: 'Starter', price: '$299/mo', value: '500 AI resolutions' },
+          { tier: 'Growth', price: '$599/mo', value: '2,000 resolutions + analytics' },
+          { tier: 'Pro', price: '$999/mo', value: 'Unlimited + advanced features' }
+        ],
+        math: {
+          title: 'Expansion Math',
+          points: [
+            'Average starting tier: $180/year',
+            '12-month expansion rate: 40% of customers upgrade',
+            'Average upgrade value: +$300/year',
+            '100 customers × $180 = $18,000 starting ARR',
+            '40 upgrade × $300 = $12,000 expansion',
+            'Year 1 cohort value: $30,000 (67% increase)',
+            'Channel depth retention: 1 channel=70%, 2=85%, 3+=95%'
+          ]
+        },
+        aiAcceleration: [
+          'Predictive upgrade scoring for optimal timing',
+          'Personalized upgrade messaging based on usage',
+          'ML optimizes "taste of premium" unlock timing',
+          'Dynamic feature teaser personalization'
+        ]
+      }
+    ];
+
+    const lifecycleStages = [
+      {
+        id: 'awareness',
+        name: 'Awareness',
+        count: 6,
+        color: 'bg-purple-500',
+        tactics: {
+          manufactured: [
+            { name: 'Shopify 500 Outbound Blitz', desc: 'Hand-select 500 perfect-fit brands with personalized "founding brand" offers' },
+            { name: 'Shopify Influencer Sprint', desc: '20 DTC influencers, coordinated launch with Creator Fund revenue share' },
+            { name: 'State of Shopify Support Report', desc: 'Definitive research report, gated, co-branded with Shopify/Klaviyo' }
+          ],
+          organic: [
+            { name: 'Competitive Conquest Campaign', desc: '"Switching from X" landing pages + migration incentives for Gorgias/Zendesk users' },
+            { name: 'SEO Content Fortress', desc: 'How-to articles, competitor comparisons, use case guides with email gating' },
+            { name: 'Shopify Community Infiltration', desc: 'Genuine helpfulness in Reddit, Facebook, Slack—60 days before product mention' }
+          ]
+        }
+      },
+      {
+        id: 'interest',
+        name: 'Interest',
+        count: 6,
+        color: 'bg-indigo-500',
+        tactics: {
+          trackA: [
+            { name: '"15-Minute Challenge" Campaign', desc: 'Video series of real brands deploying in real-time with social challenge' },
+            { name: '"Support Emergency" Retargeting', desc: 'Target brands searching for support surge solutions, posting for support roles' },
+            { name: 'Template Gallery', desc: 'Pre-built configs for verticals: beauty, subscription box, high-ticket items' }
+          ],
+          trackB: [
+            { name: '"Proof of Concept" Guarantee', desc: '30-day sandbox with simulated traffic, projected results, no obligation' },
+            { name: 'Executive Briefing Series', desc: 'Invite-only virtual briefings with leadership + customers' },
+            { name: 'ROI Calculator', desc: 'Sophisticated tool modeling their specific situation with projected outcomes' }
+          ]
+        }
+      },
+      {
+        id: 'signup',
+        name: 'Signup',
+        count: 8,
+        color: 'bg-blue-500',
+        tactics: {
+          trackA: [
+            { name: 'Shopify One-Click Install', desc: 'One OAuth click installs, imports data, configures widget. First 100 AI interactions free' },
+            { name: 'Progressive Commitment Model', desc: 'Email → Shopify → Go live (free) → Credit card after 100 resolutions or 14 days' },
+            { name: '"Peer Pressure" Waitlist', desc: 'Real-time signup counter: "3 brands in your category signed up today"' },
+            { name: 'Abandoned Signup Recovery', desc: 'Exit intent popup, email sequence, retargeting with similar brand testimonials' }
+          ],
+          trackB: [
+            { name: 'Instant Sandbox Demo', desc: 'Signup → instant sandbox with synthetic data mimicking their store' },
+            { name: '"Share With Your Team" Flow', desc: 'Invite 3 team members with role-based views (exec=ROI, agent=workflow)' },
+            { name: 'Business Case Builder', desc: 'Auto-generate internal proposal: ROI, timeline, risk mitigation, peer examples' },
+            { name: 'Champion Enablement Package', desc: '1-pager, ROI analysis, competitive comparison, FAQ, video testimonials' }
+          ]
+        }
+      },
+      {
+        id: 'activation',
+        name: 'Activation',
+        count: 6,
+        color: 'bg-green-500',
+        tactics: {
+          product: [
+            { name: '"Setup Score" Gamification', desc: 'Visual progress indicator, checklist with value props, completion celebration' },
+            { name: '"First Win" Fast Track', desc: 'Simulate a perfect AI resolution immediately, celebrate first REAL resolution' },
+            { name: 'Smart Defaults System', desc: 'Analyze Shopify store, pre-configure AI with actual policies and products' },
+            { name: 'Intervention Engine', desc: 'Triggers for no login 48hrs, started but incomplete, setup but no resolutions' }
+          ],
+          marketing: [
+            { name: 'Quick Start Video Series', desc: '60-90 second task-specific videos, one task per video, delivered contextually' },
+            { name: '"Office Hours" Community Support', desc: 'Daily drop-in video calls with product experts, builds community' }
+          ]
+        }
+      },
+      {
+        id: 'retention',
+        name: 'Retention',
+        count: 4,
+        color: 'bg-teal-500',
+        tactics: {
+          all: [
+            { name: 'Performance Dashboard Addiction', desc: 'Beautiful real-time dashboard with daily/weekly digest and benchmarks' },
+            { name: 'Optimization Recommendations Engine', desc: 'AI analyzes setup weekly, generates specific actionable recommendations' },
+            { name: 'Feature Discovery Journey', desc: 'Progressive feature unlocks based on usage milestones' },
+            { name: 'Health Score & Proactive Interventions', desc: 'Automated outreach based on declining logins, resolution rates, unchanged config' }
+          ]
+        }
+      },
+      {
+        id: 'revenue',
+        name: 'Revenue',
+        count: 6,
+        color: 'bg-orange-500',
+        tactics: {
+          product: [
+            { name: 'Usage Ceiling Strategy', desc: 'Warning at 80%, "borrow" against next month at limit, specific value upgrade CTA' },
+            { name: 'Feature Teaser Strategy', desc: 'In-dashboard previews of premium (blur/lock), temporary 7-day unlocks' },
+            { name: 'Seat Expansion Mechanics', desc: '"Invite your team" at key moments with team pricing deals' },
+            { name: 'Usage-Based Pricing Option', desc: 'Base fee + per-resolution, appeals to seasonal businesses' }
+          ],
+          marketing: [
+            { name: 'Upgrade Journey Email Sequence', desc: 'Segment by tier/usage with relevant case studies and personalized ROI' },
+            { name: 'Power User Community Tier', desc: '"Pro" badge, early access, direct line to product team' }
+          ]
+        }
+      },
+      {
+        id: 'referral',
+        name: 'Referral',
+        count: 7,
+        color: 'bg-pink-500',
+        tactics: {
+          product: [
+            { name: '"Powered by Gladly" Spectrum', desc: 'Starter=prominent, Growth=smaller, Pro=removable, Enterprise=white-label' },
+            { name: '"Share Your Results" Mechanic', desc: 'Auto-generate branded graphics, monthly "Top Performer" features' },
+            { name: 'Customer Showcase Widget', desc: 'Embeddable badge: "98% CSAT on Gladly" with links' }
+          ],
+          mechanics: [
+            { name: 'Referral as Product Feature', desc: 'Dashboard inside product, gamified: "Refer 2 more for Gold status"' },
+            { name: 'Mutual Value Referral', desc: 'Both get 1 free month + joint case study opportunity' },
+            { name: 'Network Effect Bonus', desc: 'If your referral refers someone, you get bonus' },
+            { name: 'Agency/Consultant Track', desc: '15% recurring revenue share with partner portal' }
+          ]
+        }
+      }
+    ];
+
+    const playbook90Day = {
+      days1_30: {
+        title: 'Days 1-30: Foundation',
+        target: '205 brands, 0.15 viral coefficient',
+        items: [
+          { name: 'Beta Cohort', tasks: ['Onboard 100 founding brands', 'Prioritize high-traffic stores'] },
+          { name: 'Viral CTA Optimization', tasks: ['A/B test badge placement', 'Target 0.2% CTR (2X baseline)', 'Implement operator detection'] },
+          { name: 'App Store Blitz', tasks: ['Launch review velocity program', 'Target: 20 reviews in 30 days', 'Keyword-optimized listing'] }
+        ]
+      },
+      days31_60: {
+        title: 'Days 31-60: Activation',
+        target: '500 brands, 0.25 viral coefficient',
+        items: [
+          { name: 'Agency Partner Program', tasks: ['Certify first 10 agencies', '15% rev share + partner portal', 'Target: 5 agency-sourced brands/mo'] },
+          { name: 'Cluster Seeding', tasks: ['Identify 3 target industries', '50% off for first 3 brands per cluster', 'Map cluster communities'] },
+          { name: 'Referral Infrastructure', tasks: ['Launch tiered rewards (Bronze → Platinum)', 'In-product referral dashboard'] }
+        ]
+      },
+      days61_90: {
+        title: 'Days 61-90: Acceleration',
+        target: '1000 brands, 0.35 viral coefficient',
+        items: [
+          { name: 'Content Gravity Engine', tasks: ['Auto-generate 10 case studies', 'Launch "State of Shopify Support" report', 'SEO content fortress (20 pages)'] },
+          { name: 'LLM Optimization', tasks: ['Publish comparison pages', 'Seed Reddit/forums with customer stories'] },
+          { name: 'Loop Measurement', tasks: ['Weekly: Viral CTR, App Store Impressions', 'Monthly: Viral coefficient, cluster density', 'First "founder hot seat" event'] }
+        ]
+      }
+    };
+
+    const hiddenLevers = [
+      { icon: '🔍', name: 'Support Page SEO', desc: 'Gladly widget improves page quality signals. Offer SEO-optimized support page template with Gladly branding.' },
+      { icon: '🔄', name: 'Competitive Migration', desc: 'Create "Switch from [Competitor]" landing pages. Target competitor review complainers on G2/Capterra.' },
+      { icon: '🎨', name: 'Theme Developer Alliance', desc: 'Partner with top 20 Shopify theme developers. Pre-integrated Gladly option in theme settings.' },
+      { icon: '💰', name: 'Support as Marketing', desc: 'Position as "customer devotion tool" not "support tool". ROI Calculator showing revenue impact.' },
+      { icon: '🎤', name: 'Founder Hot Seat', desc: 'Monthly virtual event where customer presents setup. Non-customers can join with signup. Creates FOMO.' }
+    ];
+
+    // Components
+    const Navigation = ({ activeSection, setActiveSection }) => {
+      const sections = [
+        { id: 'overview', name: 'Overview', icon: '📊' },
+        { id: 'loops', name: 'Growth Loops', icon: '🔄' },
+        { id: 'lifecycle', name: 'Lifecycle Tactics', icon: '🎯' },
+        { id: 'playbook', name: '90-Day Playbook', icon: '📅' },
+        { id: 'hidden', name: 'Hidden Levers', icon: '🔮' },
+        { id: 'metrics', name: 'Metrics', icon: '📈' }
+      ];
+
+      return (
+        <nav className="fixed left-0 top-0 h-full w-64 bg-white shadow-lg z-50 overflow-y-auto">
+          <div className="p-6">
+            <div className="gradient-bg text-white rounded-xl p-4 mb-8">
+              <h1 className="text-xl font-bold">Gladly Self-Serve</h1>
+              <p className="text-sm opacity-90">GTM Strategy</p>
+            </div>
+
+            <div className="space-y-1">
+              {sections.map(section => (
+                <button
+                  key={section.id}
+                  onClick={() => setActiveSection(section.id)}
+                  className={`nav-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 ${
+                    activeSection === section.id ? 'active font-medium text-gladly-purple' : 'text-gray-600'
+                  }`}
+                >
+                  <span>{section.icon}</span>
+                  <span>{section.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="absolute bottom-0 left-0 right-0 p-6 border-t bg-gray-50">
+            <div className="text-center">
+              <p className="text-2xl font-bold text-gladly-purple">5,000</p>
+              <p className="text-sm text-gray-500">brands in 9 months</p>
+            </div>
+          </div>
+        </nav>
+      );
+    };
+
+    const Overview = () => (
+      <div className="fade-in space-y-8">
+        <div className="gradient-bg rounded-2xl p-8 text-white">
+          <h1 className="text-4xl font-bold mb-4">Build Loops, Not Funnels</h1>
+          <p className="text-xl opacity-90 max-w-3xl">
+            The goal: 5,000 active self-serve Shopify brands in 9 months through 5 compounding growth loops, not linear funnels.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-6">
+          <div className="bg-white rounded-xl p-6 shadow-sm card-hover border-l-4 border-green-500">
+            <h3 className="text-lg font-semibold mb-3 text-green-600">Path A: Go Live Now</h3>
+            <p className="text-gray-600 mb-4">Smaller SMB Shopify brands ($500K-$5M GMV)</p>
+            <ul className="space-y-2 text-sm text-gray-500">
+              <li>• Credit card payment, no sales touch</li>
+              <li>• Templated Guides, AI channels pre-configured</li>
+              <li>• Immediate deployment to live site</li>
+              <li>• $299-$799/mo range</li>
+            </ul>
+            <div className="mt-4 p-3 bg-green-50 rounded-lg">
+              <p className="text-sm text-green-700">
+                <strong>Why it matters:</strong> Maximizes viral exposure surface area. Every brand that goes live = thousands seeing Gladly.
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl p-6 shadow-sm card-hover border-l-4 border-blue-500">
+            <h3 className="text-lg font-semibold mb-3 text-blue-600">Path B: Sandbox First</h3>
+            <p className="text-gray-600 mb-4">Larger brands ($5M-$50M GMV)</p>
+            <ul className="space-y-2 text-sm text-gray-500">
+              <li>• Free or low-cost sandbox environment</li>
+              <li>• Test with simulated or limited real traffic</li>
+              <li>• Structured "activation path" to convert to paid</li>
+              <li>• Sales assist available but not required</li>
+            </ul>
+            <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+              <p className="text-sm text-blue-700">
+                <strong>Why it matters:</strong> Creates referral density. Larger networks, more conferences, more active in communities.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl p-6 shadow-sm">
+          <h3 className="text-lg font-semibold mb-4">Loops vs Funnels</h3>
+          <div className="grid grid-cols-2 gap-6">
+            <div className="p-4 bg-red-50 rounded-lg">
+              <h4 className="font-medium text-red-700 mb-2">❌ Funnels</h4>
+              <p className="text-sm text-gray-600">Require constant top-of-funnel investment. Linear acquisition with diminishing returns.</p>
+            </div>
+            <div className="p-4 bg-green-50 rounded-lg">
+              <h4 className="font-medium text-green-700 mb-2">✅ Loops</h4>
+              <p className="text-sm text-gray-600">Create compounding returns where output becomes input. Each customer makes the next cheaper.</p>
+            </div>
+          </div>
+          <div className="mt-6 p-4 bg-purple-50 rounded-lg">
+            <h4 className="font-medium text-purple-700 mb-2">Core Growth Equation</h4>
+            <p className="font-mono text-sm bg-white p-3 rounded border">
+              New Signups = (Existing Customers × Viral Coefficient) + (End-Consumer Exposure × Conversion Rate) + (Ecosystem Leverage × Partner Multiplier)
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl p-6 shadow-sm">
+          <h3 className="text-lg font-semibold mb-4">Projected Growth</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-3 px-4 font-medium text-gray-500">Month</th>
+                  <th className="text-right py-3 px-4 font-medium text-purple-600">Viral New</th>
+                  <th className="text-right py-3 px-4 font-medium text-green-600">App Store</th>
+                  <th className="text-right py-3 px-4 font-medium text-orange-600">Referral</th>
+                  <th className="text-right py-3 px-4 font-medium text-blue-600">Agency</th>
+                  <th className="text-right py-3 px-4 font-medium text-gray-700">Total New</th>
+                  <th className="text-right py-3 px-4 font-bold text-gladly-purple">Cumulative</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  [1, 10, 60, 20, 15, 105, 205],
+                  [3, 60, 90, 60, 40, 250, 615],
+                  [6, 240, 180, 220, 100, 740, 2275],
+                  [9, 520, 240, 400, 160, 1320, 5635]
+                ].map((row, i) => (
+                  <tr key={i} className="border-b hover:bg-gray-50">
+                    <td className="py-3 px-4 font-medium">{row[0]}</td>
+                    <td className="py-3 px-4 text-right text-purple-600">{row[1]}</td>
+                    <td className="py-3 px-4 text-right text-green-600">{row[2]}</td>
+                    <td className="py-3 px-4 text-right text-orange-600">{row[3]}</td>
+                    <td className="py-3 px-4 text-right text-blue-600">{row[4]}</td>
+                    <td className="py-3 px-4 text-right font-medium">{row[5]}</td>
+                    <td className="py-3 px-4 text-right font-bold text-gladly-purple">{row[6].toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    );
+
+    // Circular Loop Diagram Component
+    const CircularLoopDiagram = ({ steps, color }) => {
+      const centerX = 250;
+      const centerY = 200;
+      const radiusX = 200;
+      const radiusY = 140;
+      const numSteps = steps.length;
+
+      // Calculate positions for each step around the ellipse
+      const getPosition = (index) => {
+        const angle = (index / numSteps) * 2 * Math.PI - Math.PI / 2;
+        return {
+          x: centerX + radiusX * Math.cos(angle),
+          y: centerY + radiusY * Math.sin(angle)
+        };
+      };
+
+      // Get gradient colors based on loop color
+      const getGradientColors = () => {
+        if (color.includes('purple')) return ['#8B5CF6', '#6366F1'];
+        if (color.includes('green')) return ['#22C55E', '#10B981'];
+        if (color.includes('orange')) return ['#F97316', '#FBBF24'];
+        if (color.includes('pink')) return ['#EC4899', '#F472B6'];
+        if (color.includes('blue')) return ['#3B82F6', '#06B6D4'];
+        return ['#8B5CF6', '#6366F1'];
+      };
+
+      const [color1, color2] = getGradientColors();
+
+      return (
+        <svg viewBox="0 0 500 400" className="w-full h-auto max-w-lg mx-auto">
+          <defs>
+            <linearGradient id={`loopGradient-${color}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={color1} />
+              <stop offset="100%" stopColor={color2} />
+            </linearGradient>
+            <marker
+              id={`arrowhead-${color}`}
+              markerWidth="10"
+              markerHeight="7"
+              refX="9"
+              refY="3.5"
+              orient="auto"
+            >
+              <polygon points="0 0, 10 3.5, 0 7" fill={color1} />
+            </marker>
+            <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.15"/>
+            </filter>
+          </defs>
+
+          {/* Draw the circular arrow path */}
+          <ellipse
+            cx={centerX}
+            cy={centerY}
+            rx={radiusX - 30}
+            ry={radiusY - 20}
+            fill="none"
+            stroke={color1}
+            strokeWidth="3"
+            strokeDasharray="8 4"
+            opacity="0.3"
+            className="animated-arrow"
+          />
+
+          {/* Draw arrows between nodes */}
+          {steps.map((_, i) => {
+            const start = getPosition(i);
+            const end = getPosition((i + 1) % numSteps);
+            const midX = (start.x + end.x) / 2;
+            const midY = (start.y + end.y) / 2;
+
+            // Curve the arrow inward
+            const curveX = centerX + (midX - centerX) * 0.7;
+            const curveY = centerY + (midY - centerY) * 0.7;
+
+            return (
+              <path
+                key={`arrow-${i}`}
+                d={`M ${start.x} ${start.y} Q ${curveX} ${curveY} ${end.x} ${end.y}`}
+                fill="none"
+                stroke={color1}
+                strokeWidth="2"
+                markerEnd={`url(#arrowhead-${color})`}
+                opacity="0.6"
+              />
+            );
+          })}
+
+          {/* Draw step nodes */}
+          {steps.map((step, i) => {
+            const pos = getPosition(i);
+            const isStart = i === 0;
+
+            return (
+              <g key={i} className="loop-node">
+                {/* Node background */}
+                <rect
+                  x={pos.x - 55}
+                  y={pos.y - 25}
+                  width="110"
+                  height="50"
+                  rx="8"
+                  fill={isStart ? `url(#loopGradient-${color})` : "white"}
+                  stroke={isStart ? "none" : color1}
+                  strokeWidth="2"
+                  filter="url(#shadow)"
+                />
+                {/* Step number badge */}
+                <circle
+                  cx={pos.x - 45}
+                  cy={pos.y - 15}
+                  r="10"
+                  fill={isStart ? "rgba(255,255,255,0.3)" : color1}
+                />
+                <text
+                  x={pos.x - 45}
+                  y={pos.y - 11}
+                  textAnchor="middle"
+                  fontSize="10"
+                  fontWeight="bold"
+                  fill={isStart ? "white" : "white"}
+                >
+                  {i + 1}
+                </text>
+                {/* Step text */}
+                <text
+                  x={pos.x}
+                  y={pos.y + 5}
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight="500"
+                  fill={isStart ? "white" : "#374151"}
+                >
+                  {step.length > 18 ? step.substring(0, 16) + '...' : step}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Center "compounds" indicator */}
+          <g>
+            <circle cx={centerX} cy={centerY} r="35" fill={color1} opacity="0.1" />
+            <circle cx={centerX} cy={centerY} r="25" fill={color1} opacity="0.2" />
+            <text x={centerX} y={centerY - 5} textAnchor="middle" fontSize="10" fontWeight="600" fill={color1}>
+              LOOP
+            </text>
+            <text x={centerX} y={centerY + 8} textAnchor="middle" fontSize="8" fill={color1} opacity="0.8">
+              compounds
+            </text>
+          </g>
+        </svg>
+      );
+    };
+
+    const LoopDetail = ({ loop, onBack }) => (
+      <div className="fade-in">
+        <button onClick={onBack} className="flex items-center gap-2 text-gray-500 hover:text-gladly-purple mb-6">
+          ← Back to all loops
+        </button>
+
+        <div className={`bg-gradient-to-r ${loop.color} rounded-2xl p-8 text-white mb-8`}>
+          <div className="flex items-center gap-4 mb-4">
+            <span className="text-4xl">{loop.icon}</span>
+            <div>
+              <h2 className="text-3xl font-bold">{loop.name}</h2>
+              <p className="opacity-90">Time to implement: {loop.timeToImplement}</p>
+            </div>
+          </div>
+          <p className="text-lg opacity-90 max-w-2xl">{loop.summary}</p>
+        </div>
+
+        {/* Circular Loop Diagram */}
+        <div className="bg-white rounded-xl p-6 shadow-sm mb-8">
+          <h3 className="font-semibold mb-4 text-gray-800 text-center">Loop Flow</h3>
+          <CircularLoopDiagram steps={loop.flow} color={loop.color} />
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {loop.flow.map((step, i) => (
+              <span key={i} className="px-3 py-1 bg-gray-100 rounded-full text-xs text-gray-600">
+                {i + 1}. {step}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-6 mb-8">
+          <div className="bg-white rounded-xl p-6 shadow-sm">
+            <h3 className="font-semibold mb-4 text-gray-800">{loop.math.title}</h3>
+            <ul className="space-y-2">
+              {loop.math.points.map((point, i) => (
+                <li key={i} className="text-sm text-gray-600 flex items-start gap-2">
+                  <span className="text-gladly-purple mt-1">•</span>
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="bg-white rounded-xl p-6 shadow-sm">
+            <h3 className="font-semibold mb-4 text-gray-800">🤖 AI Acceleration</h3>
+            <ul className="space-y-3">
+              {loop.aiAcceleration.map((item, i) => (
+                <li key={i} className="p-3 bg-purple-50 rounded-lg text-sm text-purple-800">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl p-6 shadow-sm">
+          <h3 className="font-semibold mb-4 text-gray-800">Key Tactics</h3>
+          <div className="grid grid-cols-2 gap-3">
+            {loop.tactics.map((tactic, i) => (
+              <div key={i} className="tactic-item p-3 rounded text-sm text-gray-600">
+                {tactic}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {loop.pricing && (
+          <div className="mt-6 bg-white rounded-xl p-6 shadow-sm">
+            <h3 className="font-semibold mb-4 text-gray-800">Pricing Tiers</h3>
+            <div className="grid grid-cols-3 gap-4">
+              {loop.pricing.map((tier, i) => (
+                <div key={i} className="p-4 border rounded-lg text-center">
+                  <p className="font-medium text-gray-800">{tier.tier}</p>
+                  <p className="text-2xl font-bold text-gladly-purple my-2">{tier.price}</p>
+                  <p className="text-sm text-gray-500">{tier.value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {loop.clusters && (
+          <div className="mt-6 bg-white rounded-xl p-6 shadow-sm">
+            <h3 className="font-semibold mb-4 text-gray-800">Target Clusters</h3>
+            <div className="flex flex-wrap gap-3">
+              {loop.clusters.map((cluster, i) => (
+                <span key={i} className="px-4 py-2 bg-orange-100 text-orange-700 rounded-full text-sm font-medium">
+                  {cluster}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+
+    // Mini Loop Preview for cards
+    const MiniLoopPreview = ({ steps, isHovered }) => {
+      const numSteps = Math.min(steps.length, 6);
+      const radius = 30;
+      const centerX = 40;
+      const centerY = 40;
+
+      return (
+        <svg viewBox="0 0 80 80" className="w-20 h-20">
+          <circle
+            cx={centerX}
+            cy={centerY}
+            r={radius}
+            fill="none"
+            stroke="rgba(255,255,255,0.3)"
+            strokeWidth="2"
+            strokeDasharray="4 2"
+          />
+          {[...Array(numSteps)].map((_, i) => {
+            const angle = (i / numSteps) * 2 * Math.PI - Math.PI / 2;
+            const x = centerX + radius * Math.cos(angle);
+            const y = centerY + radius * Math.sin(angle);
+            return (
+              <circle
+                key={i}
+                cx={x}
+                cy={y}
+                r={isHovered ? 6 : 5}
+                fill="white"
+                opacity={isHovered ? 1 : 0.8}
+                style={{ transition: 'all 0.3s ease' }}
+              />
+            );
+          })}
+          <polygon
+            points="65,40 58,35 58,45"
+            fill="white"
+            opacity="0.8"
+          />
+        </svg>
+      );
+    };
+
+    const GrowthLoops = () => {
+      const [selectedLoop, setSelectedLoop] = useState(null);
+      const [hoveredLoop, setHoveredLoop] = useState(null);
+
+      if (selectedLoop) {
+        return <LoopDetail loop={selectedLoop} onBack={() => setSelectedLoop(null)} />;
+      }
+
+      return (
+        <div className="fade-in space-y-8">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-800 mb-2">5 Compounding Growth Loops</h2>
+            <p className="text-gray-500">Click on any loop to explore tactics, math, and AI acceleration</p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4">
+            {growthLoops.map(loop => (
+              <div
+                key={loop.id}
+                onClick={() => setSelectedLoop(loop)}
+                onMouseEnter={() => setHoveredLoop(loop.id)}
+                onMouseLeave={() => setHoveredLoop(null)}
+                className={`loop-card bg-gradient-to-r ${loop.color} rounded-xl p-6 text-white shadow-lg`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <MiniLoopPreview steps={loop.flow} isHovered={hoveredLoop === loop.id} />
+                    <div>
+                      <h3 className="text-xl font-bold">{loop.name}</h3>
+                      <p className="opacity-90 text-sm mt-1 max-w-md">{loop.summary}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-sm opacity-75">Time to implement</span>
+                    <p className="font-bold">{loop.timeToImplement}</p>
+                    <p className="text-xs opacity-75 mt-1">{loop.flow.length} steps</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-white rounded-xl p-6 shadow-sm">
+            <h3 className="font-semibold mb-4">Key Insight</h3>
+            <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+              <p className="text-yellow-800">
+                <strong>Compounding inflection at Month 6.</strong> Viral + referral loops become self-sustaining, driving 60%+ of new growth. Focus on optimizing viral coefficient first, then scale loops.
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const LifecycleStageDetail = ({ stage, onBack }) => (
+      <div className="fade-in">
+        <button onClick={onBack} className="flex items-center gap-2 text-gray-500 hover:text-gladly-purple mb-6">
+          ← Back to all stages
+        </button>
+
+        <div className={`${stage.color} rounded-2xl p-8 text-white mb-8`}>
+          <h2 className="text-3xl font-bold">{stage.name}</h2>
+          <p className="opacity-90 mt-2">{stage.count} tactics</p>
+        </div>
+
+        {stage.tactics.manufactured && stage.tactics.organic && (
+          <div className="grid grid-cols-2 gap-6 mb-6">
+            <div className="bg-white rounded-xl p-6 shadow-sm">
+              <h3 className="font-semibold mb-4 text-orange-600">🚀 Manufactured (Fast Start)</h3>
+              <div className="space-y-4">
+                {stage.tactics.manufactured.map((t, i) => (
+                  <div key={i} className="tactic-item p-4 rounded-lg">
+                    <p className="font-medium text-gray-800">{t.name}</p>
+                    <p className="text-sm text-gray-500 mt-1">{t.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-white rounded-xl p-6 shadow-sm">
+              <h3 className="font-semibold mb-4 text-green-600">🌱 Organic (Compound Growth)</h3>
+              <div className="space-y-4">
+                {stage.tactics.organic.map((t, i) => (
+                  <div key={i} className="tactic-item p-4 rounded-lg">
+                    <p className="font-medium text-gray-800">{t.name}</p>
+                    <p className="text-sm text-gray-500 mt-1">{t.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {stage.tactics.trackA && stage.tactics.trackB && (
+          <div className="grid grid-cols-2 gap-6 mb-6">
+            <div className="bg-white rounded-xl p-6 shadow-sm border-t-4 border-green-500">
+              <h3 className="font-semibold mb-2 text-green-600">Track A: "Go Live Now"</h3>
+              <p className="text-xs text-gray-500 mb-4">"Deploy AI support in 15 minutes. No demo needed."</p>
+              <div className="space-y-4">
+                {stage.tactics.trackA.map((t, i) => (
+                  <div key={i} className="tactic-item p-4 rounded-lg">
+                    <p className="font-medium text-gray-800">{t.name}</p>
+                    <p className="text-sm text-gray-500 mt-1">{t.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-white rounded-xl p-6 shadow-sm border-t-4 border-blue-500">
+              <h3 className="font-semibold mb-2 text-blue-600">Track B: "Sandbox First"</h3>
+              <p className="text-xs text-gray-500 mb-4">"Test AI support risk-free. See results before going live."</p>
+              <div className="space-y-4">
+                {stage.tactics.trackB.map((t, i) => (
+                  <div key={i} className="tactic-item p-4 rounded-lg">
+                    <p className="font-medium text-gray-800">{t.name}</p>
+                    <p className="text-sm text-gray-500 mt-1">{t.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {stage.tactics.product && stage.tactics.marketing && (
+          <div className="grid grid-cols-2 gap-6 mb-6">
+            <div className="bg-white rounded-xl p-6 shadow-sm">
+              <h3 className="font-semibold mb-4 text-purple-600">🛠 Product-Side Levers</h3>
+              <div className="space-y-4">
+                {stage.tactics.product.map((t, i) => (
+                  <div key={i} className="tactic-item p-4 rounded-lg">
+                    <p className="font-medium text-gray-800">{t.name}</p>
+                    <p className="text-sm text-gray-500 mt-1">{t.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-white rounded-xl p-6 shadow-sm">
+              <h3 className="font-semibold mb-4 text-pink-600">📣 Marketing-Side Levers</h3>
+              <div className="space-y-4">
+                {stage.tactics.marketing.map((t, i) => (
+                  <div key={i} className="tactic-item p-4 rounded-lg">
+                    <p className="font-medium text-gray-800">{t.name}</p>
+                    <p className="text-sm text-gray-500 mt-1">{t.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {stage.tactics.product && stage.tactics.mechanics && (
+          <div className="grid grid-cols-2 gap-6 mb-6">
+            <div className="bg-white rounded-xl p-6 shadow-sm">
+              <h3 className="font-semibold mb-4 text-purple-600">🛠 Product-Side Levers</h3>
+              <div className="space-y-4">
+                {stage.tactics.product.map((t, i) => (
+                  <div key={i} className="tactic-item p-4 rounded-lg">
+                    <p className="font-medium text-gray-800">{t.name}</p>
+                    <p className="text-sm text-gray-500 mt-1">{t.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-white rounded-xl p-6 shadow-sm">
+              <h3 className="font-semibold mb-4 text-orange-600">⚙️ Referral Mechanics</h3>
+              <div className="space-y-4">
+                {stage.tactics.mechanics.map((t, i) => (
+                  <div key={i} className="tactic-item p-4 rounded-lg">
+                    <p className="font-medium text-gray-800">{t.name}</p>
+                    <p className="text-sm text-gray-500 mt-1">{t.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {stage.tactics.all && (
+          <div className="bg-white rounded-xl p-6 shadow-sm">
+            <h3 className="font-semibold mb-4 text-gray-800">All Tactics</h3>
+            <div className="grid grid-cols-2 gap-4">
+              {stage.tactics.all.map((t, i) => (
+                <div key={i} className="tactic-item p-4 rounded-lg">
+                  <p className="font-medium text-gray-800">{t.name}</p>
+                  <p className="text-sm text-gray-500 mt-1">{t.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+
+    const LifecycleTactics = () => {
+      const [selectedStage, setSelectedStage] = useState(null);
+
+      if (selectedStage) {
+        return <LifecycleStageDetail stage={selectedStage} onBack={() => setSelectedStage(null)} />;
+      }
+
+      return (
+        <div className="fade-in space-y-8">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-800 mb-2">Customer Lifecycle Framework</h2>
+            <p className="text-gray-500">43 tactics across 7 stages. Click any stage to explore.</p>
+          </div>
+
+          <div className="bg-white rounded-xl p-6 shadow-sm mb-6">
+            <h3 className="font-semibold mb-4">Two Engines Running in Parallel</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 bg-orange-50 rounded-lg">
+                <h4 className="font-medium text-orange-700">🚀 Manufactured Engine</h4>
+                <p className="text-sm text-gray-600 mt-1">Immediate impact, higher CAC, accelerates organic</p>
+              </div>
+              <div className="p-4 bg-green-50 rounded-lg">
+                <h4 className="font-medium text-green-700">🌱 Organic Engine</h4>
+                <p className="text-sm text-gray-600 mt-1">Compounds over time, lower CAC, slower start</p>
+              </div>
+            </div>
+            <p className="text-sm text-gray-500 mt-4 p-3 bg-gray-50 rounded">
+              <strong>Key principle:</strong> Manufactured growth feeds organic loops—it doesn't replace them. Every paid dollar should create assets, data, or network effects that reduce future paid dependency.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto pb-4">
+            {lifecycleStages.map((stage, i) => (
+              <React.Fragment key={stage.id}>
+                <button
+                  onClick={() => setSelectedStage(stage)}
+                  className={`${stage.color} text-white px-6 py-4 rounded-xl min-w-[140px] hover:opacity-90 transition-opacity`}
+                >
+                  <p className="font-bold">{stage.name}</p>
+                  <p className="text-sm opacity-90">{stage.count} tactics</p>
+                </button>
+                {i < lifecycleStages.length - 1 && (
+                  <span className="text-gray-300 text-2xl">→</span>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {lifecycleStages.map(stage => (
+              <div
+                key={stage.id}
+                onClick={() => setSelectedStage(stage)}
+                className="bg-white rounded-xl p-5 shadow-sm card-hover cursor-pointer border-t-4"
+                style={{ borderColor: stage.color.replace('bg-', '').includes('purple') ? '#8B5CF6' :
+                         stage.color.includes('indigo') ? '#6366F1' :
+                         stage.color.includes('blue') ? '#3B82F6' :
+                         stage.color.includes('green') ? '#22C55E' :
+                         stage.color.includes('teal') ? '#14B8A6' :
+                         stage.color.includes('orange') ? '#F97316' : '#EC4899' }}
+              >
+                <h3 className="font-semibold text-gray-800">{stage.name}</h3>
+                <p className="text-3xl font-bold text-gladly-purple mt-2">{stage.count}</p>
+                <p className="text-sm text-gray-500">tactics</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    const Playbook = () => (
+      <div className="fade-in space-y-8">
+        <div>
+          <h2 className="text-3xl font-bold text-gray-800 mb-2">90-Day Launch Playbook</h2>
+          <p className="text-gray-500">Optimize viral coefficient first, then scale loops</p>
+        </div>
+
+        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
+          <p className="text-yellow-800">
+            <strong>Critical path:</strong> If viral coefficient hits 0.35 by Day 90, compounding kicks in on Month 4. Miss this window and you're back to linear growth.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6">
+          {Object.entries(playbook90Day).map(([key, phase]) => (
+            <div key={key} className="bg-white rounded-xl shadow-sm overflow-hidden">
+              <div className={`p-6 ${key === 'days1_30' ? 'bg-blue-600' : key === 'days31_60' ? 'bg-purple-600' : 'bg-green-600'} text-white`}>
+                <h3 className="text-xl font-bold">{phase.title}</h3>
+                <p className="opacity-90 mt-1">Target: {phase.target}</p>
+              </div>
+              <div className="p-6">
+                <div className="grid grid-cols-3 gap-6">
+                  {phase.items.map((item, i) => (
+                    <div key={i} className="border rounded-lg p-4">
+                      <h4 className="font-semibold text-gray-800 mb-3">{item.name}</h4>
+                      <ul className="space-y-2">
+                        {item.tasks.map((task, j) => (
+                          <li key={j} className="text-sm text-gray-600 flex items-start gap-2">
+                            <span className="text-gladly-purple">•</span>
+                            {task}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-white rounded-xl p-6 shadow-sm">
+          <h3 className="font-semibold mb-4">90-Day Success Metrics</h3>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b">
+                <th className="text-left py-3 px-4 font-medium text-gray-500">Metric</th>
+                <th className="text-center py-3 px-4 font-medium text-blue-600">Day 30</th>
+                <th className="text-center py-3 px-4 font-medium text-purple-600">Day 60</th>
+                <th className="text-center py-3 px-4 font-medium text-green-600">Day 90</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Cumulative Brands', '205', '500', '1,000'],
+                ['Viral Coefficient', '0.15', '0.25', '0.35'],
+                ['Viral CTR', '0.15%', '0.18%', '0.20%'],
+                ['App Store Reviews', '20', '50', '100'],
+                ['Certified Agencies', '0', '10', '20']
+              ].map((row, i) => (
+                <tr key={i} className="border-b hover:bg-gray-50">
+                  <td className="py-3 px-4 font-medium text-gray-800">{row[0]}</td>
+                  <td className="py-3 px-4 text-center">{row[1]}</td>
+                  <td className="py-3 px-4 text-center">{row[2]}</td>
+                  <td className="py-3 px-4 text-center font-semibold">{row[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+
+    const HiddenLevers = () => (
+      <div className="fade-in space-y-8">
+        <div>
+          <h2 className="text-3xl font-bold text-gray-800 mb-2">Hidden Growth Levers</h2>
+          <p className="text-gray-500">Non-obvious tactics that create disproportionate returns</p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4">
+          {hiddenLevers.map((lever, i) => (
+            <div key={i} className="bg-white rounded-xl p-6 shadow-sm card-hover border-l-4 border-gladly-purple">
+              <div className="flex items-start gap-4">
+                <span className="text-3xl">{lever.icon}</span>
+                <div>
+                  <h3 className="font-semibold text-gray-800 text-lg">{lever.name}</h3>
+                  <p className="text-gray-600 mt-2">{lever.desc}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-white rounded-xl p-6 shadow-sm">
+          <h3 className="font-semibold mb-4 text-red-600">⚠️ What NOT to Do</h3>
+          <div className="space-y-4">
+            {[
+              { title: "Don't over-invest in paid acquisition early", desc: "Your loops aren't optimized yet. Paid will mask whether organic engines work." },
+              { title: "Don't create sales-assist that cannibalizes self-serve", desc: "Clear handoff rules: self-serve handles <X/month, sales handles >X/month." },
+              { title: "Don't optimize for vanity metrics", desc: "Signups don't matter. Activated brands (deployed + achieving value) matter." },
+              { title: "Don't launch all loops simultaneously", desc: "Start with viral (built into product), then referral (requires success), then ecosystem (requires scale)." },
+              { title: "Don't ignore churn", desc: "5% monthly churn = need 60% annual growth just to stay flat. Fix retention before scaling acquisition." }
+            ].map((item, i) => (
+              <div key={i} className="p-4 bg-red-50 rounded-lg">
+                <p className="font-medium text-red-800">{item.title}</p>
+                <p className="text-sm text-red-600 mt-1">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+
+    const Metrics = () => (
+      <div className="fade-in space-y-8">
+        <div>
+          <h2 className="text-3xl font-bold text-gray-800 mb-2">Measurement Framework</h2>
+          <p className="text-gray-500">Leading, core, and lagging indicators</p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-6">
+          <div className="bg-white rounded-xl p-6 shadow-sm border-t-4 border-blue-500">
+            <h3 className="font-semibold text-blue-600 mb-4">📊 Leading (Weekly)</h3>
+            <ul className="space-y-3">
+              {['Viral CTA click-through rate', 'App Store impressions → visits → installs', 'Referral invitations sent', 'Community engagement metrics'].map((m, i) => (
+                <li key={i} className="text-sm text-gray-600 p-2 bg-blue-50 rounded">{m}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="bg-white rounded-xl p-6 shadow-sm border-t-4 border-purple-500">
+            <h3 className="font-semibold text-purple-600 mb-4">🎯 Core (Monthly)</h3>
+            <ul className="space-y-3">
+              {['New signups by source', 'Activation rate (% reaching "aha moment")', 'Viral coefficient (new from existing)', 'Referral rate (% who refer)'].map((m, i) => (
+                <li key={i} className="text-sm text-gray-600 p-2 bg-purple-50 rounded">{m}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="bg-white rounded-xl p-6 shadow-sm border-t-4 border-green-500">
+            <h3 className="font-semibold text-green-600 mb-4">📈 Lagging (Quarterly)</h3>
+            <ul className="space-y-3">
+              {['Net revenue retention', 'LTV/CAC by acquisition channel', 'Customer concentration (no single channel >40%)'].map((m, i) => (
+                <li key={i} className="text-sm text-gray-600 p-2 bg-green-50 rounded">{m}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl p-6 shadow-sm">
+          <h3 className="font-semibold mb-4">Target Metrics</h3>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b">
+                <th className="text-left py-3 px-4 font-medium text-gray-500">Metric</th>
+                <th className="text-center py-3 px-4 font-medium">Month 3</th>
+                <th className="text-center py-3 px-4 font-medium">Month 6</th>
+                <th className="text-center py-3 px-4 font-medium text-gladly-purple">Month 9</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Cumulative brands', '615', '2,275', '5,500'],
+                ['Viral coefficient', '0.15', '0.2', '0.3'],
+                ['Activation rate', '55%', '60%', '70%'],
+                ['Net revenue retention', '95%', '100%', '110%']
+              ].map((row, i) => (
+                <tr key={i} className="border-b hover:bg-gray-50">
+                  <td className="py-3 px-4 font-medium text-gray-800">{row[0]}</td>
+                  <td className="py-3 px-4 text-center">{row[1]}</td>
+                  <td className="py-3 px-4 text-center">{row[2]}</td>
+                  <td className="py-3 px-4 text-center font-bold text-gladly-purple">{row[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="gradient-bg rounded-xl p-8 text-white">
+          <h3 className="text-2xl font-bold mb-4">Key Takeaways</h3>
+          <div className="grid grid-cols-2 gap-6">
+            {[
+              { num: '1', title: 'Build loops, not funnels', desc: 'Every customer should make acquiring the next customer cheaper' },
+              { num: '2', title: 'Two paths, one goal', desc: '"Go Live Now" for SMB, "Sandbox" for enterprise—both feed the same loops' },
+              { num: '3', title: '43 tactics across 7 stages', desc: 'Manufactured growth feeds organic—every paid dollar builds lasting assets' },
+              { num: '4', title: 'AI accelerates everything', desc: 'From content generation to predictive scoring to automated interventions' }
+            ].map((item, i) => (
+              <div key={i} className="flex gap-4">
+                <span className="text-3xl font-bold opacity-50">{item.num}</span>
+                <div>
+                  <p className="font-semibold">{item.title}</p>
+                  <p className="text-sm opacity-90 mt-1">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+
+    // Main App
+    const App = () => {
+      const [activeSection, setActiveSection] = useState('overview');
+
+      const renderContent = () => {
+        switch (activeSection) {
+          case 'overview': return <Overview />;
+          case 'loops': return <GrowthLoops />;
+          case 'lifecycle': return <LifecycleTactics />;
+          case 'playbook': return <Playbook />;
+          case 'hidden': return <HiddenLevers />;
+          case 'metrics': return <Metrics />;
+          default: return <Overview />;
+        }
+      };
+
+      return (
+        <div className="flex">
+          <Navigation activeSection={activeSection} setActiveSection={setActiveSection} />
+          <main className="ml-64 flex-1 p-8 min-h-screen">
+            <div className="max-w-5xl mx-auto">
+              {renderContent()}
+            </div>
+          </main>
+        </div>
+      );
+    };
+
+    ReactDOM.render(<App />, document.getElementById('app'));
+  </script>
+</body>
+</html>
